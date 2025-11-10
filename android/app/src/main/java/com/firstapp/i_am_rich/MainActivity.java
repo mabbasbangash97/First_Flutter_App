@@ -10,4 +10,7 @@ public class MainActivity extends FlutterActivity {
   public void configureFlutterEngine(@NonNull FlutterEngine flutterEngine) {
     GeneratedPluginRegistrant.registerWith(flutterEngine);
   }
+  public void someTestToPrint(String test) {
+    System.out.println('test', test);
+  }
 }
