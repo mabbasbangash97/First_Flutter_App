@@ -9,5 +9,14 @@ public class MainActivity extends FlutterActivity {
   @Override
   public void configureFlutterEngine(@NonNull FlutterEngine flutterEngine) {
     GeneratedPluginRegistrant.registerWith(flutterEngine);
+    warkaDang('Check');
+  }
+   public void warkaDang(String warkaDang123) {
+    String called = callMe();
+    System.out.println(called + warkaDang123);
+  }
+
+   public string callMe() {
+    return 'Warka Dangggg!';
   }
 }
