@@ -1,6 +1,13 @@
 import 'package:flutter/material.dart';
 import 'profile_data.dart';
 import 'showcase_data.dart';
+import 'timeline_data.dart';
+import 'resource_links.dart';
+import 'feedback_data.dart';
+import 'achievement_data.dart';
+import 'cta_banner.dart';
+import 'inquiry_status.dart';
+import 'availability_card.dart';
 
 void main() {
   runApp(MyApp());
@@ -73,6 +80,7 @@ class _PortfolioHomeState extends State<PortfolioHome>
   double _learningHours = 6;
   List<FocusTask> _focusTasks = buildWeeklyFocus();
   String _caseFilter = 'All';
+  double _weeklyCapacity = 24;
 
   List<Map<String, String>> get _experiences => <Map<String, String>>[
         {
@@ -168,6 +176,16 @@ class _PortfolioHomeState extends State<PortfolioHome>
               ],
             ),
           ),
+          const SizedBox(height: 12),
+          CTABanner(
+            onTap: () {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('Let’s pick a scope to start with.'),
+                ),
+              );
+            },
+          ),
           const SizedBox(height: 16),
           Wrap(
             spacing: 8,
@@ -182,6 +200,10 @@ class _PortfolioHomeState extends State<PortfolioHome>
           const SizedBox(height: 16),
           _buildQuickActions(),
           const SizedBox(height: 16),
+          _buildTimeline(context),
+          const SizedBox(height: 12),
+          _buildAchievements(),
+          const SizedBox(height: 12),
           Row(
             children: <Widget>[
               Expanded(
@@ -273,6 +295,12 @@ class _PortfolioHomeState extends State<PortfolioHome>
           _buildFocusChecklist(),
           const SizedBox(height: 12),
           _buildProjectIdeas(),
+          const SizedBox(height: 12),
+          _buildResourceLinks(),
+          const SizedBox(height: 12),
+          _buildAvailabilitySection(),
+          const SizedBox(height: 12),
+          _buildFeedbackSection(),
         ],
       ),
     );
@@ -402,7 +430,99 @@ class _PortfolioHomeState extends State<PortfolioHome>
           ),
           const SizedBox(height: 12),
           _buildFaq(),
+          const SizedBox(height: 12),
+          _buildInquiryStatus(),
         ],
+      ),
+    );
+  }
+
+  Widget _buildTimeline(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(12.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Text(
+              'Timeline',
+              style: Theme.of(context).textTheme.subtitle1,
+            ),
+            const SizedBox(height: 8),
+            ...milestones.map((Milestone m) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Row(
+                    children: <Widget>[
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.blueGrey.withOpacity(0.12),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(m.year),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          m.title,
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(m.detail),
+                  const Divider(),
+                ],
+              );
+            }).toList(),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAchievements() {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(12.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            const Text(
+              'Highlights',
+              style: TextStyle(fontWeight: FontWeight.w600),
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: achievements
+                  .map(
+                    (Achievement a) => Chip(
+                      avatar: const Icon(Icons.verified, size: 16),
+                      label: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          Text(a.title),
+                          Text(
+                            a.caption,
+                            style: const TextStyle(fontSize: 12),
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
+                  .toList(),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -465,6 +585,8 @@ class _PortfolioHomeState extends State<PortfolioHome>
               style: Theme.of(context).textTheme.subtitle1,
             ),
             const SizedBox(height: 8),
+            _buildCapacityRow(),
+            const SizedBox(height: 8),
             for (Skill skill in skills) ...<Widget>[
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -482,6 +604,41 @@ class _PortfolioHomeState extends State<PortfolioHome>
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildCapacityRow() {
+    final double weeksForMvp = (_weeklyCapacity == 0)
+        ? 0
+        : (120 / _weeklyCapacity); // assume 120 hrs MVP
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: <Widget>[
+            const Text('Weekly delivery capacity'),
+            Text('${_weeklyCapacity.toInt()} hrs'),
+          ],
+        ),
+        Slider(
+          value: _weeklyCapacity,
+          min: 10,
+          max: 40,
+          divisions: 6,
+          label: '${_weeklyCapacity.toStringAsFixed(0)} hrs',
+          onChanged: (double value) {
+            setState(() {
+              _weeklyCapacity = value;
+            });
+          },
+        ),
+        Text(
+          'Approx. MVP ETA: ${weeksForMvp.toStringAsFixed(1)} weeks',
+          style: const TextStyle(fontSize: 12),
+        ),
+      ],
     );
   }
 
@@ -534,6 +691,84 @@ class _PortfolioHomeState extends State<PortfolioHome>
                   Wrap(children: buildTags(idea.tags)),
                   const SizedBox(height: 8),
                 ],
+              );
+            }).toList(),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildResourceLinks() {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(12.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Text(
+              'Resources I share',
+              style: Theme.of(context).textTheme.subtitle1,
+            ),
+            const SizedBox(height: 8),
+            ...resourceLinks.map((ResourceLink link) {
+              return ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.link),
+                title: Text(link.title),
+                subtitle: Text(link.description),
+                trailing: IconButton(
+                  icon: const Icon(Icons.copy),
+                  onPressed: () {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text('${link.title} link copied.'),
+                      ),
+                    );
+                  },
+                ),
+              );
+            }).toList(),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAvailabilitySection() {
+    return AvailabilityCard(
+      openForWork: _openForWork,
+      onChanged: (bool value) {
+        setState(() {
+          _openForWork = value;
+        });
+      },
+      onViewResume: () {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Resume shared via link.')),
+        );
+      },
+    );
+  }
+
+  Widget _buildFeedbackSection() {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(12.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Text(
+              'Testimonials',
+              style: Theme.of(context).textTheme.subtitle1,
+            ),
+            const SizedBox(height: 8),
+            ...feedbackItems.map((FeedbackItem item) {
+              return ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.format_quote),
+                title: Text(item.quote),
+                subtitle: Text('${item.name} • ${item.role}'),
               );
             }).toList(),
           ],
@@ -724,6 +959,39 @@ class _PortfolioHomeState extends State<PortfolioHome>
                     child: Text(item['a']),
                   ),
                 ],
+              );
+            }).toList(),
+          ],
+      ),
+    ),
+  );
+  }
+
+  Widget _buildInquiryStatus() {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(12.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Text(
+              'Inquiry flow',
+              style: Theme.of(context).textTheme.subtitle1,
+            ),
+            const SizedBox(height: 8),
+            ...inquiryStages.map((InquiryStage stage) {
+              return ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: CircleAvatar(
+                  radius: 16,
+                  child: Text(stage.title.substring(0, 1)),
+                ),
+                title: Text(stage.title),
+                subtitle: Text(stage.detail),
+                trailing: Chip(
+                  label: Text(stage.state),
+                  backgroundColor: Colors.blueGrey.withOpacity(0.12),
+                ),
               );
             }).toList(),
           ],

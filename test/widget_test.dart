@@ -59,6 +59,10 @@ void main() {
 
     expect(find.text('Key skills'), findsOneWidget);
     expect(find.text('Project ideas to explore'), findsOneWidget);
+    expect(find.text('Timeline'), findsOneWidget);
+    expect(find.text('Resources I share'), findsOneWidget);
+    expect(find.text('Highlights'), findsOneWidget);
+    expect(find.text('Testimonials'), findsOneWidget);
 
     await tester.tap(find.text('Habit Coach'));
     await tester.pumpAndSettle();
@@ -103,5 +107,28 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('Lightweight async updates'), findsOneWidget);
+  });
+
+  testWidgets('resource links show snackbar on copy', (WidgetTester tester) async {
+    await tester.pumpWidget(MyApp());
+
+    await tester.tap(find.text('Design handoff checklist'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.copy).first);
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('link copied'), findsOneWidget);
+  });
+
+  testWidgets('contact tab shows inquiry flow stages', (WidgetTester tester) async {
+    await tester.pumpWidget(MyApp());
+
+    await tester.tap(find.text('Contact'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Inquiry flow'), findsOneWidget);
+    expect(find.text('Discovery'), findsOneWidget);
+    expect(find.text('Scope outline'), findsOneWidget);
   });
 }
