@@ -11,20 +11,97 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:i_am_rich/main.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
+  testWidgets('about tab renders profile info', (WidgetTester tester) async {
     await tester.pumpWidget(MyApp());
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    expect(find.text('About'), findsOneWidget);
+    expect(find.text('Experience'), findsOneWidget);
+    expect(find.text('Contact'), findsOneWidget);
+    expect(find.text('Muhammad Abbas Bangash'), findsOneWidget);
+    expect(find.text('Flutter developer • Curious builder'), findsOneWidget);
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+  testWidgets('contact tab validates and submits form', (WidgetTester tester) async {
+    await tester.pumpWidget(MyApp());
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    await tester.tap(find.text('Contact'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.widgetWithText(TextFormField, 'Your name'), 'Test User');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Email'), 'test@example.com');
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Project idea or hello'),
+      'Looking to build a Flutter showcase app.',
+    );
+
+    await tester.tap(find.text('Send message'));
+    await tester.pump(); // Start the SnackBar animation.
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.textContaining('Thanks Test User'), findsOneWidget);
+  });
+
+  testWidgets('theme toggles via app bar action', (WidgetTester tester) async {
+    await tester.pumpWidget(MyApp());
+
+    final Finder toggleButton = find.byTooltip('Toggle theme');
+    expect(toggleButton, findsOneWidget);
+    expect(find.byIcon(Icons.dark_mode), findsOneWidget);
+
+    await tester.tap(toggleButton);
+    await tester.pumpAndSettle();
+
+    expect(find.byIcon(Icons.light_mode), findsOneWidget);
+  });
+
+  testWidgets('about tab shows skills and project ideas', (WidgetTester tester) async {
+    await tester.pumpWidget(MyApp());
+
+    expect(find.text('Key skills'), findsOneWidget);
+    expect(find.text('Project ideas to explore'), findsOneWidget);
+
+    await tester.tap(find.text('Habit Coach'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Streak-based habit tracker'), findsOneWidget);
+  });
+
+  testWidgets('quick actions surface snackbars', (WidgetTester tester) async {
+    await tester.pumpWidget(MyApp());
+
+    await tester.tap(find.text('Quick call'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Call slot shared'), findsOneWidget);
+
+    await tester.tap(find.text('See resume'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Resume link copied'), findsOneWidget);
+  });
+
+  testWidgets('showcase tab filters case studies', (WidgetTester tester) async {
+    await tester.pumpWidget(MyApp());
+
+    await tester.tap(find.text('Showcase'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Wellness Companion'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Web'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Analytics Snapshot'), findsOneWidget);
+    expect(find.text('Wellness Companion'), findsNothing);
+  });
+
+  testWidgets('contact tab shows FAQ answers', (WidgetTester tester) async {
+    await tester.pumpWidget(MyApp());
+
+    await tester.tap(find.text('Contact'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('What does collaboration look like?'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Lightweight async updates'), findsOneWidget);
   });
 }
